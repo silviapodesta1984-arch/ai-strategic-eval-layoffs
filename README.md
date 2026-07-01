@@ -58,10 +58,12 @@ Instructions:
 
 **Direction accuracy: 6/7 (86%). Magnitude-band accuracy: 5/7 (71%).**
 
-## The finding that matters most: check against a baseline
-A naive "always predict UP" baseline scores **5/7 = 71%** direction accuracy on this exact sample — large U.S. tech companies' stocks rose an average of 5.6% in the month following job-cut announcements during this period (per Bloomberg data). The agent still beats that baseline, but by a much thinner margin than a smaller 5-case version of this eval suggested (100% vs. 80% baseline → 86% vs. 71% baseline once two more cases were added). This is exactly what should happen with a larger, more honest sample: small samples flatter models, and the right response to a great early number is to add more cases, not stop.
+## Checking against a baseline
+A baseline prediction (with no prior consideration of the company's circumstances) scores **5/7 = 71%** direction accuracy on this exact sample. This matches actual data, large U.S. tech companies' stocks rose an average of 5.6% in the month following job-cut announcements during this period (per Bloomberg data). 
+The agent still beats that baseline, but by a much thinner margin than a smaller 5-case version of this eval suggested (100% vs. 80% baseline → 86% vs. 71% baseline once IBM and Accenture were added). 
 
-**IBM is the case worth dwelling on.** It's the only genuine miss, and it's informative because it breaks the agent's heuristic. The logic classified IBM as a discipline signal (small, targeted, spinoff-related cut) and predicted UP — but shares fell 2% in after-hours trading. Contemporaneous reporting explains why: analysts said the market was dissatisfied that the cuts "only amounted to 1.5% of its staff" — investors had priced in a *bigger* reduction and were disappointed by IBM's restraint. This is a failure mode the current logic can't see: it reasons about whether a cut signals discipline or distress, but never models investor *expectations* — what the market had already priced in before the announcement. A company can be punished not for cutting too little in absolute terms, but for cutting less than expected.
+**IBM is the genuine miss.** Adding this case to the dataset informative because it breaks the agent's heuristic. The logic classified IBM as a discipline signal (small, targeted, spinoff-related cut) and predicted UP — but shares fell 2% in after-hours trading. 
+A check with analysts' reporting explains the market was dissatisfied that the cuts "only amounted to 1.5% of its staff" — investors had priced in a *bigger* reduction and were disappointed by IBM's restraint. This is a failure mode the current logic can't see: it reasons about whether a cut signals discipline or distress, but never models investor *expectations* — what the market had already priced in before the announcement. A company can be punished not for cutting too little in absolute terms, but for cutting less than expected.
 
 The other genuinely informative case is Amazon — the only DOWN case correctly called, because the cuts coincided with a fresh guidance miss rather than standing alone as an efficiency narrative.
 
@@ -81,4 +83,10 @@ The other genuinely informative case is Amazon — the only DOWN case correctly 
 - This uses a deterministic rule-based stand-in rather than a live LLM call; a natural next step is running the same cases through an actual model API to see whether it reasons about the discipline/distress distinction as cleanly, or just pattern-matches "layoffs = stock goes up"
 
 ## Methodology note
-This project follows a model-risk evaluation pattern applicable across regulated and strategic AI use cases: define the task, source real (not synthetic) ground truth, build a transparent and reproducible agent, score against multiple dimensions (not just raw accuracy), and — critically — compare against a naive baseline before claiming skill. The same pattern extends to other strategic-decision evaluation tasks (e.g. buyback announcements, M&A completion prediction, earnings guidance accuracy) where public event data can be paired with observable market or financial outcomes.
+This project follows a model-risk evaluation pattern applicable across regulated and strategic AI use cases: 
+-define the task, 
+-source real ground truth
+-build a transparent and reproducible agent
+-score against multiple dimensions 
+— *compare against a naive baseline before claiming skill*. 
+The same pattern can be extended to other strategic-decision evaluation tasks (e.g. buyback announcements, M&A completion prediction, earnings guidance accuracy) where public event data can be paired with observable market or financial outcomes.
